@@ -103,8 +103,10 @@ Each decision is in the script next to the code that makes it.
    Nine observations are flagged across the whole 16 years, and they are left out of the
    index and shown on the dashboard rather than dropped.
 5. **No imputation.** Two months have no collection at all, March 2015 and May 2016. They
-   stay empty. The index chains across them because the ratio is computed between
-   consecutive available months.
+   stay empty and nothing is filled in. The ratio is taken over the full month grid, so the
+   missing month and the month after it have no ratio at all: the index carries the previous
+   value forward across them and the movement in those two months counts as zero. The series
+   does not break and no price is invented, but those two months are a known, stated loss.
 6. **The CPI series is not adjusted.** FAOSTAT reports the food CPI at 2015 = 100. It is
    compared as published, with no rebasing.
 
