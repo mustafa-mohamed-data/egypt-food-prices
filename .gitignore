@@ -1,0 +1,6 @@
+# generator scripts stay local: the portfolio repo ships SQL, the dashboard and the docs
+code/
+__pycache__/
+*.pyc
+*.pbix
+.DS_Store

@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What food costs in Egypt, 2010-2026</title>
+<style>
+:root{
+  --ink:#12181F; --mut:#5F6B76; --rule:#E6EAEE; --acc:#C2410C; --teal:#0F766E;
+  --amber:#C98A16; --panel:#FAF8F5; --bg:#FFFFFF;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:44px 24px 80px}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);font-weight:700}
+h1{font-size:42px;line-height:1.08;letter-spacing:-.02em;margin:12px 0 14px;font-weight:800}
+.deck{font-size:18px;color:#2A333C;max-width:760px;margin:0 0 22px}
+.meta{font-size:12.5px;color:var(--mut);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);
+  padding:10px 0;display:flex;flex-wrap:wrap;gap:4px 20px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);border-top:2px solid var(--ink);margin:26px 0 6px}
+.kpi{padding:16px 12px 14px 0}
+.kpi b{display:block;font-size:28px;line-height:1;font-weight:800;color:var(--acc);letter-spacing:-.02em}
+.kpi span{display:block;font-size:12px;color:var(--mut);margin-top:7px;line-height:1.35}
+
+/* controls */
+.controls{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--rule);margin:0 -24px;padding:12px 24px;
+  display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;font-size:13px}
+.controls label{color:var(--mut);font-weight:600;letter-spacing:.02em}
+.controls select,.controls input[type=range]{font:inherit;color:var(--ink);background:#fff;
+  border:1px solid var(--rule);border-radius:6px;padding:5px 8px}
+.controls input[type=range]{padding:0;width:150px;accent-color:var(--acc)}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:7px;overflow:hidden}
+.seg button{font:inherit;background:#fff;border:0;padding:6px 12px;cursor:pointer;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.reset{margin-left:auto;background:none;border:0;color:var(--acc);font:inherit;cursor:pointer;
+  text-decoration:underline;text-underline-offset:3px}
+.rangeval{color:var(--ink);font-variant-numeric:tabular-nums}
+
+/* tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:2px;margin:20px 0 0;border-bottom:1px solid var(--rule)}
+.tabs button{font:inherit;font-size:13.5px;font-weight:600;background:none;border:0;border-bottom:2px solid transparent;
+  padding:11px 15px;cursor:pointer;color:var(--mut);margin-bottom:-1px;white-space:nowrap}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.tabs button .tn{color:var(--acc);font-variant-numeric:tabular-nums;margin-right:6px;font-size:11px;letter-spacing:.08em}
+.panel{display:none}
+.panel.active{display:block}
+section{margin:46px 0 0}
+section.panel{margin:26px 0 0}
+.num{font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--acc)}
+h2{font-size:24px;line-height:1.2;letter-spacing:-.015em;margin:6px 0 10px;font-weight:750;max-width:840px}
+p{font-size:16px;margin:0 0 14px;color:#2A333C;max-width:820px}
+.hint{font-size:12.5px;color:var(--mut);margin:0 0 10px}
+.chart{position:relative;border:1px solid var(--rule);border-radius:10px;background:#fff;padding:10px 8px 4px}
+.chart svg{display:block;width:100%;height:auto}
+.tooltip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;
+  padding:7px 9px;border-radius:6px;transform:translate(-50%,-115%);white-space:nowrap;opacity:0;
+  transition:opacity .08s;z-index:5;line-height:1.4}
+.tooltip b{font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--mut);margin:8px 2px 0}
+.legend i{display:inline-block;width:11px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 12px}
+.chip{font-size:12.5px;border:1px solid var(--rule);background:#fff;border-radius:999px;padding:5px 11px;
+  cursor:pointer;color:var(--mut)}
+.chip[aria-pressed=true]{border-color:var(--acc);color:var(--acc);background:#FDF3EF}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:6px}
+th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--rule)}
+th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:700}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+footer{margin-top:56px;border-top:1px solid var(--rule);padding-top:16px;font-size:12.5px;color:var(--mut)}
+footer a{color:var(--acc)}
+@media (max-width:860px){
+  h1{font-size:30px}.kpis{grid-template-columns:repeat(2,1fr)}.controls{gap:10px 14px}
+  .reset{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">Portfolio project &middot; Egypt &middot; Food prices</div>
+  <h1>What food costs in Egypt</h1>
+  <p class="deck">Nine staples, 3,720 monthly price observations, 195 months. A basket index built from
+  the WFP Egypt price data, checked against the official food CPI, and read against the pound.</p>
+  <div class="meta">
+    <span><b>Source:</b> WFP Egypt Food Prices (HDX) &middot; FAOSTAT food CPI &middot; FAOSTAT EGP/USD</span>
+    <span><b>Coverage:</b> Aug 2010 &ndash; Oct 2026</span>
+    <span><b>Pulled:</b> 20 Dec 2026</span>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><b id="kpiMult">5.5x</b><span>Basket vs its 2015 average</span></div>
+    <div class="kpi"><b id="kpiCpi">6.2x</b><span>Official food CPI, Jun 2026</span></div>
+    <div class="kpi"><b id="kpiPeak">81%</b><span>Peak year-on-year, Feb 2023</span></div>
+    <div class="kpi"><b id="kpiFx">6.5x</b><span>EGP per USD since 2015</span></div>
+    <div class="kpi"><b id="kpiUsd">85</b><span>Same basket in dollars, 2015 = 100</span></div>
+  </div>
+
+  <div class="controls">
+    <span><label for="from">From</label> <select id="from"></select></span>
+    <span><label for="to">To</label> <select id="to"></select></span>
+    <span class="seg" role="group" aria-label="Currency">
+      <button id="btnEgp" aria-pressed="true">EGP</button>
+      <button id="btnUsd" aria-pressed="false">USD</button>
+    </span>
+    <span><label for="items">Items shown</label> <select id="items"></select></span>
+    <button class="reset" id="reset">Reset view</button>
+  </div>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" data-tab="0" aria-selected="true"><span class="tn">01</span>The number</button>
+    <button role="tab" data-tab="1" aria-selected="false"><span class="tn">02</span>Timeline</button>
+    <button role="tab" data-tab="2" aria-selected="false"><span class="tn">03</span>One item</button>
+    <button role="tab" data-tab="3" aria-selected="false"><span class="tn">04</span>What moved</button>
+    <button role="tab" data-tab="4" aria-selected="false"><span class="tn">05</span>Pass-through</button>
+    <button role="tab" data-tab="5" aria-selected="false"><span class="tn">06</span>Season</button>
+  </nav>
+
+  <section class="panel active" data-panel="0">
+    <div class="num">01 / THE NUMBER</div>
+    <h2>Staples cost 5.5 times what they cost in 2015. The official index says 6.2.</h2>
+    <p>Nine staples, equal weights, chained month by month, 2015 = 100. Switch to USD to see the same
+    basket divided by the monthly exchange rate: almost the whole rise disappears.</p>
+    <p class="hint">Hover the line for the month, the basket and the official index. Dotted lines mark EGP devaluations.</p>
+    <div class="chart" id="c1"><div class="tooltip" id="t1"></div></div>
+    <div class="legend">
+      <span><i style="background:#C2410C"></i>This basket</span>
+      <span><i style="background:#12181F"></i>Official food CPI</span>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="1">
+    <div class="num">02 / WHEN IT HAPPENED</div>
+    <h2>Two waves, and the second one was brutal</h2>
+    <p>From 2011 to 2021 the basket moved with the currency and with world food prices. Then it broke:
+    68.8% in 2022, 49.7% in 2023, peaking at 81.4% year-on-year in February 2023.</p>
+    <div class="chart" id="c2"><div class="tooltip" id="t2"></div></div>
+    <div class="legend">
+      <span><i style="background:#C2410C"></i>This basket, % year on year</span>
+      <span><i style="background:#12181F"></i>Official food inflation, %</span>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="2">
+    <div class="num">03 / ONE ITEM AT A TIME</div>
+    <h2>Pick an item and look at its actual price</h2>
+    <p>The price series are the raw monthly observations in EGP per unit, with the nine flagged
+    single-month outliers left out. Use the selector above to change the item.</p>
+    <div class="chart" id="c3"><div class="tooltip" id="t3"></div></div>
+  </section>
+
+  <section class="panel" data-panel="3">
+    <div class="num">04 / WHAT MOVED</div>
+    <h2>Pasta 7.3x. Sugar 7.1x. Rice 6.6x. Chicken 4.1x.</h2>
+    <p>Change from each item's 2015 average to its last valid observation, in EGP. The ranking tracks
+    the import bill: the items Egypt imports or prices administratively moved first.</p>
+    <div class="chart" id="c4"><div class="tooltip" id="t4"></div></div>
+  </section>
+
+  <section class="panel" data-panel="4">
+    <div class="num">05 / PASS-THROUGH</div>
+    <h2>A 222% pound slide: sugar and eggs kept up, tomatoes and beans lagged</h2>
+    <p>Each item's price change from January 2022 to December 2024, divided by the EGP/USD change over
+    the same window. One means the item moved exactly with the currency.</p>
+    <div class="chart" id="c5"><div class="tooltip" id="t5"></div></div>
+  </section>
+
+  <section class="panel" data-panel="5">
+    <div class="num">06 / SEASON IS NOT INFLATION</div>
+    <h2>Fresh produce swings 25% a year</h2>
+    <p>Median deviation from each item's own centred 12-month average, by calendar month. Pick an item
+    to see when it is cheap and when it is not.</p>
+    <div class="chips" id="seasonChips"></div>
+    <div class="chart" id="c6"><div class="tooltip" id="t6"></div></div>
+  </section>
+
+  <section>
+    <div class="num">METHOD</div>
+    <h2>How the numbers are built</h2>
+    <p><b>Basket:</b> rice, sugar, lentils, pasta, dry fava beans, wheat flour, eggs, chicken, tomatoes.
+    Equal weights, no expenditure survey behind them.
+    <b>Index:</b> chained monthly geometric mean of matched price ratios, 2015 average = 100.
+    <b>Units:</b> per kilogram where the unit allows it; oils published per 800 g are multiplied by 1.25.
+    <b>Cleaning:</b> 132 duplicate Cairo rows dropped, four renamed labels merged after proving they
+    report identical values for 22 overlapping months, nine single-month outliers flagged and left out
+    of the index, no imputation for the two months nobody collected (March 2015, May 2016).</p>
+    <p class="hint">Full decision log and code: see the README in this repository.</p>
+  </section>
+
+  <footer>
+    <p>Sources: WFP Egypt Food Prices and Markets (HDX, CC BY-IGO); FAOSTAT consumer price indices and
+    local currency units per USD (HDX, CC BY-IGO). Pulled 20 December 2026.</p>
+    <p>Built by Mustafa Mohamed &middot; Cairo &middot;
+    <a href="https://www.linkedin.com/in/mustafa-mohamed-51151b252/">LinkedIn</a></p>
+  </footer>
+</div>
+
+<script>
+const DATA = {"months":["201008","201009","201010","201011","201012","201101","201102","201103","201104","201105","201106","201107","201108","201109","201110","201111","201112","201201","201202","201203","201204","201205","201206","201207","201208","201209","201210","201211","201212","201301","201302","201303","201304","201305","201306","201307","201308","201309","201310","201311","201312","201401","201402","201403","201404","201405","201406","201407","201408","201409","201410","201411","201412","201501","201502","201504","201505","201506","201507","201508","201509","201510","201511","201512","201601","201602","201603","201604","201606","201607","201608","201609","201610","201611","201612","201701","201702","201703","201704","201705","201706","201707","201708","201709","201710","201711","201712","201801","201802","201803","201804","201805","201806","201807","201808","201809","201810","201811","201812","201901","201902","201903","201904","201905","201906","201907","201908","201909","201910","201911","201912","202001","202002","202003","202004","202005","202006","202007","202008","202009","202010","202011","202012","202101","202102","202103","202104","202105","202106","202107","202108","202109","202110","202111","202112","202201","202202","202203","202204","202205","202206","202207","202208","202209","202210","202211","202212","202301","202302","202303","202304","202305","202306","202307","202308","202309","202310","202311","202312","202401","202402","202403","202404","202405","202406","202407","202408","202409","202410","202411","202412","202501","202502","202503","202504","202505","202506","202507","202508","202509","202510","202511","202512","202601","202602","202603","202604","202605","202606","202607","202608","202609","202610"],"index":[80.0,87.9,96.8,91.2,84.0,86.0,84.8,86.7,91.4,90.2,86.8,86.2,90.2,94.8,95.2,96.6,94.2,90.7,95.7,100.7,108.0,98.9,97.1,92.2,101.1,107.4,101.9,91.7,92.5,93.3,94.9,95.5,100.5,98.1,94.6,100.5,103.5,105.2,109.0,103.7,90.8,90.2,89.3,95.0,98.7,100.4,94.8,90.0,90.5,94.1,98.8,92.7,88.9,89.0,89.8,95.4,98.6,95.4,93.3,95.3,98.9,117.7,113.9,112.7,113.7,119.0,120.2,121.4,121.7,124.4,126.4,123.1,126.1,139.2,145.3,165.6,170.7,174.5,178.8,176.8,172.3,172.6,175.9,178.0,178.0,173.7,167.7,165.1,164.5,170.5,179.1,175.2,173.8,177.5,179.9,192.7,204.3,190.6,184.0,190.6,198.0,195.6,196.2,202.0,188.9,179.8,183.5,194.6,190.4,186.6,187.6,191.1,193.2,194.2,197.5,195.1,191.5,190.1,188.1,184.9,187.2,197.9,193.7,180.2,178.7,180.9,184.9,189.6,186.5,180.3,181.2,196.0,197.4,188.0,182.6,188.8,204.6,217.4,246.0,251.3,246.3,234.6,244.3,251.6,263.6,282.8,308.1,337.8,371.2,386.3,393.8,399.5,389.9,395.1,420.0,448.2,452.5,462.8,461.2,471.5,565.8,565.4,537.7,507.4,503.5,530.7,549.9,571.1,577.1,541.2,512.1,518.3,507.7,510.1,526.9,541.8,537.6,512.8,510.9,536.7,567.7,529.9,507.6,531.1,551.6,609.1,609.1,609.1,549.5,538.9,515.6,549.5,554.6],"cpi":[60.2,62.5,62.4,61.0,59.8,61.3,61.4,63.5,65.1,64.8,64.9,66.1,67.6,68.1,67.8,68.1,67.7,68.1,69.1,70.4,72.2,71.8,70.9,71.4,73.2,74.5,73.8,71.8,71.6,73.5,75.6,76.7,78.7,78.3,79.9,81.3,82.6,84.1,85.1,85.5,84.2,87.2,87.4,88.6,89.3,87.4,88.9,91.4,92.2,94.1,94.9,91.6,91.3,92.2,94.5,98.0,100.3,98.6,99.0,99.8,104.4,106.8,105.0,104.6,104.5,106.3,108.4,110.5,116.0,117.1,119.1,119.9,121.6,127.6,134.3,143.4,149.3,153.8,158.6,161.9,162.7,166.7,168.6,169.3,169.7,168.8,168.1,167.6,169.0,172.0,176.2,175.7,179.2,182.8,188.2,197.2,204.0,200.4,186.9,188.6,195.1,198.1,199.1,202.2,197.8,199.3,201.2,197.7,194.1,191.2,190.3,193.5,193.4,194.7,201.7,200.8,198.0,196.3,193.0,192.5,192.8,198.1,195.6,192.5,192.5,196.8,201.3,204.4,204.8,205.7,205.7,213.0,215.1,214.1,212.0,216.5,226.4,235.6,253.5,255.1,250.6,251.8,253.3,259.2,266.6,278.3,291.0,320.2,366.2,384.0,392.4,408.2,415.6,423.8,434.1,449.9,456.5,457.7,467.1,473.5,552.7,556.6,551.3,534.5,548.4,549.9,559.9,574.7,581.2,570.2,561.8,572.0,573.4,593.4,584.5,593.2,586.2,568.7,571.4,582.5,589.7,589.7,574.1,582.9,599.5,628.0,623.8,638.5,617.8,null,null,null,null],"usd":[108.5,119.0,130.6,122.3,112.0,114.4,111.1,112.9,118.4,117.1,112.6,111.7,116.8,122.7,123.2,124.6,121.0,116.1,122.5,128.9,138.0,126.5,124.0,117.5,128.4,136.1,129.1,116.1,116.0,109.8,109.0,108.7,112.9,108.6,104.3,110.6,113.6,117.4,122.1,116.0,101.4,100.1,98.9,105.3,109.0,109.3,102.3,97.0,97.6,101.5,106.5,100.0,95.9,94.4,91.1,96.7,99.9,96.7,92.2,94.1,97.6,114.6,111.4,111.2,112.2,117.4,109.6,105.6,105.9,108.2,110.0,107.1,109.7,67.9,60.8,68.6,77.8,76.2,76.4,75.6,73.6,74.5,76.5,77.9,78.0,76.0,72.8,72.1,72.0,74.8,78.3,75.9,75.2,76.7,77.8,83.2,88.2,82.2,79.4,82.5,87.1,87.0,87.8,91.7,87.3,83.7,85.6,91.7,90.7,89.5,90.2,93.0,95.3,95.5,97.0,95.6,91.7,91.9,91.3,90.6,92.2,97.7,95.4,88.7,88.2,89.0,91.1,93.6,92.0,88.8,89.2,96.5,97.2,92.5,89.8,92.9,100.7,100.5,103.3,105.4,101.6,95.9,98.6,100.3,100.6,89.4,96.4,90.7,94.0,96.7,98.4,99.8,97.4,98.7,104.9,112.0,113.1,115.7,115.3,117.8,141.4,96.1,86.6,83.0,81.4,84.9,86.7,90.9,91.6,84.5,78.1,79.3,77.6,77.8,79.6,83.2,82.9,80.3,81.3,85.9,92.1,86.3,82.3,86.7,90.2,90.4,88.7,88.6,82.7,82.7,79.1,84.3,85.1],"fx":[5.68,5.69,5.71,5.74,5.78,5.8,5.88,5.92,5.95,5.93,5.94,5.95,5.95,5.95,5.96,5.97,6.0,6.02,6.02,6.02,6.03,6.03,6.03,6.05,6.07,6.08,6.09,6.09,6.15,6.55,6.71,6.77,6.86,6.96,6.99,7.01,7.02,6.91,6.89,6.88,6.9,6.94,6.96,6.96,6.98,7.08,7.14,7.15,7.14,7.14,7.15,7.15,7.14,7.26,7.6,7.6,7.61,7.61,7.8,7.81,7.81,7.92,7.88,7.81,7.81,7.81,8.45,8.86,8.86,8.86,8.86,8.86,8.86,15.81,18.42,18.6,16.9,17.65,18.03,18.03,18.04,17.86,17.71,17.61,17.6,17.61,17.74,17.65,17.62,17.58,17.63,17.78,17.83,17.84,17.83,17.86,17.86,17.86,17.86,17.8,17.53,17.33,17.22,16.97,16.68,16.56,16.52,16.35,16.17,16.07,16.03,15.83,15.63,15.66,15.7,15.72,16.1,15.94,15.88,15.72,15.66,15.62,15.64,15.65,15.62,15.66,15.64,15.62,15.62,15.64,15.65,15.66,15.66,15.66,15.66,15.66,15.66,16.68,18.36,18.38,18.68,18.86,19.1,19.34,20.2,24.38,24.62,28.71,30.43,30.8,30.84,30.84,30.84,30.84,30.84,30.84,30.84,30.84,30.84,30.84,30.84,45.36,47.83,47.13,47.7,48.15,48.9,48.42,48.56,49.35,50.51,50.37,50.44,50.56,51.02,50.16,49.98,49.2,48.43,48.17,47.53,47.35,47.52,47.2,47.15,51.95,52.91,52.97,51.2,50.25,null,null,null],"yoy":[null,null,null,null,null,null,null,null,null,null,null,null,12.8,7.8,-1.7,5.9,12.1,5.5,12.9,16.2,18.2,9.7,11.9,7.0,12.1,13.3,7.1,-5.0,-1.8,2.8,-0.9,-5.2,-6.9,-0.8,-2.6,9.0,2.4,-2.1,7.0,13.0,-1.8,-3.3,-6.0,-0.5,-1.8,2.3,0.2,-10.5,-12.5,-10.5,-9.4,-10.5,-2.1,-1.4,0.6,0.4,-0.1,-5.0,-1.6,6.0,9.2,25.1,15.3,21.5,27.9,33.7,33.8,27.2,23.4,30.4,35.5,29.2,27.5,18.2,27.6,47.0,50.2,46.7,48.8,45.7,41.5,38.8,39.2,44.5,41.2,24.8,15.4,-0.3,-3.6,-2.3,0.2,-0.9,0.9,2.8,2.3,8.3,14.8,9.7,9.7,15.5,20.4,14.7,9.5,15.3,8.7,1.3,2.0,1.0,-6.8,-2.1,2.0,0.2,-2.4,-0.7,0.7,-3.4,1.4,5.7,2.5,-5.0,-1.7,6.1,3.2,-5.7,-7.5,-6.9,-6.3,-2.8,-2.6,-5.2,-3.7,6.0,5.5,-5.0,-5.7,4.8,14.5,20.2,33.0,32.5,32.1,30.1,34.8,28.4,33.5,50.4,68.8,78.9,81.4,77.7,60.1,59.0,58.3,68.4,71.9,78.1,71.7,63.6,49.7,39.6,52.4,46.4,36.5,27.0,29.1,34.3,30.9,27.4,27.5,16.9,11.0,9.9,-10.3,-9.8,-2.0,6.8,6.8,-3.4,-7.1,-6.0,-1.6,-2.1,-0.9,2.5,8.7,19.4,15.6,12.4,2.2,5.1,0.9,2.4,-2.3],"officialYoy":[21.8,21.9,18.6,16.3,17.3,18.9,18.2,20.5,21.7,19.8,19.0,16.7,12.3,8.9,8.7,11.6,13.2,11.2,12.6,10.9,10.8,10.8,9.2,8.1,8.2,9.3,8.8,5.5,5.8,7.9,9.3,8.9,9.0,9.0,12.7,13.9,12.9,13.0,15.3,19.1,17.5,18.6,15.7,15.6,13.4,11.7,11.3,12.4,11.6,11.8,11.5,7.1,8.4,5.8,8.0,9.8,14.8,10.9,8.3,8.2,11.0,12.5,14.7,14.6,13.4,12.5,12.1,12.7,17.6,18.4,19.3,14.8,13.8,21.5,28.3,37.2,40.5,41.8,43.6,41.1,40.3,42.3,41.6,41.2,39.6,32.3,25.2,16.9,13.2,11.8,11.1,8.6,10.1,9.6,11.6,16.5,20.2,18.7,11.2,12.5,15.4,15.2,13.0,15.1,10.3,9.0,6.9,0.3,-4.8,-4.6,1.8,2.6,-0.9,-1.7,1.3,-0.7,0.1,-1.5,-4.1,-2.6,-0.7,3.6,2.8,-0.5,-0.5,1.1,-0.2,1.8,3.4,4.8,6.6,10.6,11.6,8.1,8.4,12.4,17.6,19.7,26.0,24.8,22.4,22.4,23.1,21.7,23.9,30.0,37.3,47.9,61.8,63.0,54.8,60.0,65.8,68.3,71.4,73.6,71.3,64.5,60.5,47.9,50.9,44.9,40.5,31.0,32.0,29.8,29.0,27.7,27.3,24.6,20.3,20.8,3.7,6.6,6.0,11.0,6.9,3.4,2.1,1.4,1.5,3.4,2.2,1.9,4.6,5.8,6.7,7.6,5.4,null,null,null,null],"items":[{"name":"Beans (fava, dry)","unit":"kg","flagged":["201205","201609"],"v":[5.76,5.95,6.28,6.62,6.9,7.49,7.72,8.09,7.91,8.02,8.62,8.7,8.6,8.4,8.1,8.1,8.2,10.5,10.2,11.0,10.69,7.9,11.12,10.47,10.68,9.9,10.7,10.6,10.9,11.4,12.12,11.0,11.31,10.75,9.75,12.06,11.69,11.0,11.56,11.19,8.9,10.0,11.44,11.65,11.34,11.99,8.95,9.19,8.65,10.25,11.67,8.78,9.3,8.8,8.8,9.0,9.1,9.2,9.0,9.8,9.8,10.8,11.8,12.8,13.8,14.8,14.8,14.95,14.95,14.95,15.25,10.25,15.75,16.75,16.75,17.25,17.25,17.25,17.25,16.75,16.75,16.75,16.75,16.75,17.75,17.75,17.75,17.75,17.75,17.75,17.75,17.75,17.75,18.75,19.5,20.6,23.18,26.5,27.98,30.11,31.0,31.0,29.92,29.49,27.01,27.51,27.07,28.18,28.57,27.57,28.94,30.21,33.42,33.83,33.99,33.21,32.98,32.24,31.79,31.71,31.38,31.44,31.33,31.26,30.01,29.28,28.51,28.08,27.78,22.91,22.79,22.67,22.75,23.4,23.64,23.58,23.65,23.92,24.13,24.58,25.07,25.44,25.74,26.94,27.48,28.83,33.01,36.05,36.32,36.5,36.56,36.66,36.95,37.06,37.87,39.13,40.4,41.52,42.8,45.25,56.97,55.68,48.99,46.14,44.82,46.33,46.3,46.83,46.51,47.25,48.39,49.97,51.41,52.85,53.13,53.6,53.9,54.7,55.7,56.0,56.1,56.3,56.4,56.4,56.6,57.1,null,57.4,57.4,57.0,57.1,57.4,58.3]},{"name":"Cheese","unit":"kg","flagged":[],"v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,16.55,16.55,16.55,16.55,16.55,16.55,16.55,16.55,16.55,16.55,16.75,17.25,19.25,20.25,20.75,23.75,23.75,23.75,23.75,23.75,24.75,24.75,24.75,26.0,27.0,27.0,27.0,27.0,27.0,27.0,27.0,27.0,27.0,27.0,27.5,27.5,26.5,26.5,26.24,26.32,26.32,26.06,26.38,26.38,26.38,26.38,27.02,27.02,27.02,27.02,27.02,27.02,27.02,27.02,27.02,26.74,27.14,27.39,27.49,27.64,27.76,27.73,27.73,27.77,27.89,28.21,28.29,28.46,28.77,29.01,29.33,29.73,30.35,30.6,30.98,31.05,32.16,32.68,33.57,34.09,34.31,35.38,37.03,38.59,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"name":"Cheese (local, processed, Nesto)","unit":"piece","flagged":[],"v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1.22,1.23,1.22875,1.22875,1.22875,1.23,1.2525,1.25875,1.52875,1.70125,1.75625,1.78,1.79375,1.80875,1.8125,1.86375,1.9925,2.1425,2.20375,2.28875,2.4275,2.54,2.6325,2.87,3.09375,3.45,3.5625,3.6275,3.7075,3.6925,3.72875,3.78,3.89,3.8825,3.97375,4.07375,4.135,4.25875,4.34125,4.3225,4.3625,4.36375,4.44625,4.545,4.6075,4.6425,4.755,4.7975,4.85,4.93375,4.9225,4.9825,5.1,5.175,5.2375,5.25,5.2875,5.4,5.5,5.55,5.6,5.6,5.6625,null,null,null,null,null,null,null]},{"name":"Cheese (picon)","unit":"piece","flagged":[],"v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0.60875,0.60875,0.60875,0.60875,0.6275,0.6275,0.6275,0.6275,0.6275,0.6275,0.69,0.69,0.69,0.815,0.815,0.8775,0.8775,0.8775,0.8775,0.8775,0.8775,0.8775,0.8775,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0625,1.15625,1.17625,1.19875,1.19875,1.19875,1.21,1.19375,1.2075,1.2075,1.2075,1.2075,1.2075,1.2175,1.2175,1.2175,1.2175,1.2175,1.2175,1.2175,1.2175,1.2175,1.2175,1.2175,1.2175,1.2175,1.22125,1.22,1.22,1.22,1.23,1.22875,1.22875,1.22875,1.23,1.2525,1.25875,1.52875,1.70125,1.75625,1.78,1.79375,1.80875,1.8125,1.86375,1.9925,2.1425,2.20375,2.28875,2.4275,2.54,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"name":"Chicken","unit":"kg","flagged":["201311"],"v":[17.0,16.83,15.13,14.5,13.05,13.27,12.97,13.12,13.05,13.22,12.89,13.28,13.81,12.1,14.0,14.0,13.3,13.3,15.6,18.3,19.28,17.0,17.0,19.9,18.25,19.2,16.9,17.0,18.9,17.7,18.5,18.25,19.31,18.94,18.7,19.12,21.75,18.9,17.88,21.5,17.7,16.5,15.66,16.5,17.75,18.0,20.85,20.06,20.1,20.82,19.83,19.15,18.5,19.0,20.5,19.7,21.0,21.2,21.8,22.1,21.5,22.0,22.5,23.5,25.5,27.5,28.0,29.0,31.75,28.75,26.5,26.5,25.5,26.5,28.5,31.0,35.0,36.0,36.0,38.0,37.0,34.0,33.0,31.0,29.0,28.0,27.0,27.0,28.0,30.0,33.0,35.0,34.0,31.0,32.0,29.25,31.0,30.0,26.71,26.71,33.13,34.44,32.82,34.0,31.38,30.0,27.32,25.59,25.42,25.42,25.42,28.21,28.21,29.11,30.72,31.19,29.23,28.86,26.29,25.14,25.92,25.37,25.35,28.16,28.24,30.54,33.21,32.93,31.9,32.19,29.32,30.15,33.75,31.28,29.56,30.91,34.6,38.51,42.45,41.52,41.51,40.6,35.47,36.74,38.93,44.12,45.17,60.33,83.6,82.45,80.48,75.75,77.19,77.56,71.39,71.59,81.66,77.47,73.52,76.07,104.57,108.26,102.92,92.68,101.45,88.9,83.48,84.49,91.54,84.25,85.04,95.79,101.8,107.49,99.36,102.4,90.7,80.1,77.0,77.6,77.0,74.3,72.1,82.5,101.0,113.1,null,99.8,84.1,79.2,76.5,80.8,87.5]},{"name":"Cucumbers (medium sized)","unit":"kg","flagged":[],"v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,7.48,5.74,5.93,7.78,7.56,6.87,7.92,8.34,8.12,7.56,6.98,6.87,8.58,10.1,9.99,10.51,6.94,8.33,7.08,8.24,9.1,9.08,8.61,9.05,9.29,9.55,9.88,11.25,10.84,12.7,12.31,14.12,16.93,13.88,12.31,16.33,16.43,17.06,16.3,14.8,15.64,15.61,18.69,21.07,22.64,19.47,18.99,20.07,21.01,18.41,23.04,20.49,17.7,17.1,17.3,20.7,23.6,21.8,18.2,22.9,23.2,23.5,28.7,null,null,null,null,null,null,null]},{"name":"Eggs","unit":"piece","flagged":[],"v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0.8,0.9,0.66,0.71,0.78,0.79,0.84,0.86,0.86,0.89,0.84,0.8,0.81,0.84,0.81,0.78,0.68,0.74,0.82,0.83,0.81,0.79,0.81,0.8,0.8,0.9,0.9,0.8,0.8,0.9,0.8,0.9,1.19,1.2,1.18,1.18,1.18,1.05,0.95,1.04,1.09,1.06,1.09,1.09,1.12,1.17,1.37,1.43,1.38,1.38,1.4,1.65,1.71,1.71,1.71,1.66,1.61,1.61,1.66,1.66,1.66,1.59,1.59,1.59,1.59,1.59,1.56,1.63,1.63,1.63,1.63,1.7,1.7,1.7,1.7,1.65,1.65,1.7,1.65,1.65,1.65,1.65,1.65,1.65,1.65,1.65,1.65,1.56,1.54,1.55,1.54,1.56,1.56,1.55,1.59,1.6,1.6,1.6,1.6,1.61,1.62,1.62,1.62,1.73,1.75,1.71,1.82,1.9,2.04,2.05,2.03,2.05,2.28,2.27,2.43,2.69,2.81,2.85,3.02,3.78,3.84,3.73,3.78,3.79,4.03,4.05,4.36,4.73,4.77,4.72,4.81,5.6,5.59,5.66,5.0,5.03,5.28,5.55,5.82,6.03,5.96,5.78,5.79,5.84,5.87,5.7,5.1,5.1,5.0,5.1,5.3,5.5,5.3,5.0,5.0,5.0,5.1,null,4.6,4.0,4.0,4.1,4.1,4.4]},{"name":"Fish (tilapia)","unit":"kg","flagged":[],"v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,23.0,22.5,22.5,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,30.6,30.91,30.99,31.19,31.61,29.32,25.59,29.38,29.51,29.99,29.8,29.43,29.53,29.81,31.96,37.15,39.67,40.21,40.03,39.28,39.81,40.79,41.84,42.79,47.56,58.97,61.8,67.46,78.23,79.69,80.45,79.79,79.32,78.39,79.04,79.56,80.73,90.62,89.91,89.41,85.24,84.89,85.47,86.48,88.77,91.26,90.61,89.92,91.31,91.34,91.99,94.27,96.9,98.1,98.6,97.4,95.8,93.8,92.2,91.7,92.7,93.7,95.6,null,null,null,null,null,null,null]},{"name":"Garlic","unit":"kg","flagged":[],"v":[11.26,11.91,13.01,13.1,12.94,13.4,13.18,6.6,3.28,3.85,5.83,7.54,8.58,9.4,9.0,9.7,8.0,8.0,6.9,8.7,3.32,2.5,3.75,5.3,2.7,8.5,9.0,7.9,11.3,7.9,6.0,8.69,9.69,10.75,12.0,11.69,12.38,11.83,15.5,16.13,14.0,17.0,17.44,11.9,9.12,11.56,11.4,11.69,13.38,15.63,13.84,13.05,15.3,14.0,14.8,9.3,9.1,9.4,11.3,10.0,10.8,10.13,11.13,11.13,11.13,12.13,12.13,13.13,14.5,14.5,14.5,15.5,15.5,16.5,17.5,19.5,22.5,22.5,22.5,25.5,28.5,28.5,28.5,28.5,28.5,28.5,28.5,28.5,28.5,28.5,11.0,13.0,13.0,13.0,13.25,10.31,12.69,11.72,14.1,13.19,13.19,13.11,17.08,16.53,13.74,15.01,17.38,18.22,18.68,21.68,21.68,21.68,21.68,22.56,23.56,18.16,21.28,21.86,23.03,26.47,28.69,29.88,31.24,32.83,34.92,29.69,30.79,32.68,32.01,28.81,28.85,29.86,30.17,30.82,30.01,28.16,28.92,26.68,21.06,25.48,19.61,18.69,18.78,19.35,19.61,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"name":"Ghee (artificial)","unit":"kg","flagged":[],"v":[9.82,9.86,9.98,9.99,10.22,10.5,10.84,11.12,11.9,12.16,12.14,12.16,12.27,12.2,12.3,12.3,12.3,11.8,12.1,14.1,null,12.18,12.56,12.1,12.0,12.4,11.4,11.3,11.6,11.8,12.25,14.09,11.56,12.38,13.1,13.25,12.88,13.13,13.56,12.63,11.95,12.25,12.38,11.93,12.75,13.0,12.49,12.0,12.53,13.13,12.67,13.0,12.8,12.4,12.3,13.4,12.7,12.2,12.5,12.6,12.6,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"name":"Ghee (natural)","unit":"kg","flagged":[],"v":[33.42,34.11,34.76,35.0,35.27,35.6,36.5,36.49,36.62,37.21,37.4,38.0,39.33,40.9,41.2,41.6,41.1,42.1,42.4,42.3,41.8,43.25,33.0,36.2,42.12,40.17,37.3,40.4,38.1,38.1,40.5,42.25,37.75,40.75,41.7,41.12,44.5,42.8,43.12,41.69,42.9,42.63,48.0,43.0,40.62,42.38,43.85,45.0,46.1,45.22,47.83,46.8,47.8,46.8,46.9,48.0,48.1,48.7,47.3,47.0,50.8,58.43,58.43,58.43,62.43,63.43,63.43,63.43,63.43,63.43,63.43,65.43,69.43,74.43,79.43,85.0,90.0,90.0,85.0,85.0,85.0,90.0,97.0,97.0,97.0,97.0,97.0,97.0,97.0,97.0,97.0,97.0,97.0,97.0,95.37,95.37,94.45,95.3,97.12,98.41,96.78,95.62,96.1,96.1,98.27,95.7,95.7,95.7,96.2,106.2,106.2,106.2,107.23,107.23,107.23,107.23,106.22,106.34,106.41,106.94,106.86,106.93,106.98,107.57,108.88,108.32,108.42,108.75,108.77,108.78,108.08,105.01,103.7,105.23,105.9,106.96,108.28,110.09,112.61,115.21,115.59,116.71,116.78,119.64,121.71,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"name":"Lentils","unit":"kg","flagged":["201205","202606"],"v":[8.89,8.91,9.23,9.49,9.47,9.55,9.81,10.06,10.48,10.54,10.73,10.62,10.0,9.9,10.0,9.9,10.2,11.6,11.1,11.0,11.39,8.1,10.35,10.26,10.5,9.78,11.6,10.6,10.9,9.8,11.5,10.96,11.44,12.0,11.43,12.03,12.5,11.7,11.69,12.19,10.7,11.81,11.69,10.45,11.5,11.62,11.2,9.84,10.98,11.56,11.13,10.9,11.6,11.6,11.8,13.4,12.6,13.3,12.6,14.0,12.5,12.65,13.65,13.65,13.65,14.15,14.15,14.15,14.15,14.15,14.15,14.15,17.15,21.15,21.15,21.65,21.65,21.65,21.65,21.65,21.65,21.65,21.65,21.65,21.65,21.65,20.65,20.65,20.65,20.65,20.65,20.65,20.65,20.65,20.1,19.9,20.52,20.52,20.41,19.63,19.63,19.63,19.32,19.32,19.09,19.09,19.09,19.09,18.54,18.54,18.54,18.54,18.54,18.54,18.54,18.54,18.42,18.47,18.55,18.51,18.46,18.57,18.63,18.68,18.68,18.71,18.67,18.66,18.89,18.28,18.46,19.44,19.81,21.39,21.87,22.11,22.33,22.91,23.39,24.34,24.42,24.64,24.85,26.27,27.18,29.1,35.82,40.62,42.04,42.68,43.36,44.5,44.72,44.79,45.01,45.81,46.24,47.08,47.08,53.01,68.32,67.98,61.66,59.96,59.01,60.53,60.88,61.11,61.65,61.88,61.97,61.71,61.96,61.82,62.46,62.0,62.4,62.5,62.2,62.0,62.3,62.0,62.1,63.3,63.3,63.9,null,64.9,51.3,65.2,65.0,65.5,66.9]},{"name":"Meat (beef)","unit":"kg","flagged":[],"v":[50.22,53.26,55.25,57.02,55.57,55.9,53.36,53.32,53.3,54.64,53.88,54.96,55.1,57.2,59.2,59.9,60.4,61.1,58.3,58.3,54.6,53.75,55.25,55.7,55.6,54.4,57.5,58.1,55.4,56.6,55.0,58.25,56.13,57.88,55.6,54.62,60.62,57.9,62.38,59.63,58.8,55.25,60.38,57.7,57.12,59.38,59.2,63.75,61.7,65.0,67.17,67.5,61.3,65.0,65.6,60.0,65.4,67.8,62.5,68.8,62.5,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"name":"Meat (beef, without bones)","unit":"kg","flagged":[],"v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,91.4,91.4,82.4,89.4,89.4,91.4,91.4,96.0,96.0,99.0,102.0,102.0,107.0,114.0,119.0,122.0,127.0,132.0,137.0,141.0,146.0,150.0,150.0,150.0,150.0,148.0,148.0,148.0,148.0,148.0,148.0,148.0,148.0,148.55,148.55,148.55,149.09,149.09,149.09,149.91,148.42,148.42,148.42,147.27,148.16,150.46,148.37,141.95,126.33,124.87,125.87,125.87,128.59,134.33,135.68,136.1,136.66,135.23,135.42,134.32,133.7,133.49,133.51,133.29,133.37,133.87,133.98,133.99,135.18,135.18,139.71,142.41,146.63,148.54,148.89,150.2,159.52,164.14,164.59,167.52,170.24,171.01,171.65,172.37,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"name":"Milk (fresh)","unit":"kg","flagged":[],"v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,14.71,14.76,14.84,14.91,14.91,14.91,14.91,14.91,14.91,14.91,12.49,12.53,12.57,12.67,13.16,13.28,13.51,13.65,13.72,14.08,14.52,14.96,15.58,16.89,18.31,19.38,19.89,20.11,20.9,21.18,21.57,22.42,23.62,24.07,24.72,25.37,26.13,29.0,29.7,30.15,29.94,29.98,30.02,30.18,30.47,30.89,31.14,31.65,31.81,31.85,31.88,32.16,32.4,32.4,32.7,33.1,33.1,33.4,33.6,33.7,34.1,34.5,34.7,null,35.7,35.8,35.7,35.9,35.9,36.4]},{"name":"Oil (cotton)","unit":"kg","flagged":[],"v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,26.15,26.2375,26.9125,27.2625,27.2625,27.4625,27.4625,27.4625,27.4625,26.25,31.25,26.8125,30.0,31.25,31.25,31.25,32.0375,33.3125,34.175,34.6375,36.2,37.5625,39.2125,41.875,51.125,55.962500000000006,56.75,58.025000000000006,58.875,58.3,57.9875,58.0625,58.4875,55.8,56.575,59.925,66.76249999999999,90.9375,90.8875,82.83749999999999,73.85,72.05,71.4625,70.3375,69.35,69.4,71.5875,73.2625,74.1,74.2,74.1375,74.275,74.5,74.625,74.875,74.75,74.875,74.25,74.75,75.0,74.875,74.5,76.5,null,80.125,81.125,80.0,81.125,81.875,83.0]},{"name":"Oil (maize)","unit":"kg","flagged":[],"v":[10.95,11.0,11.1,11.35,12.0,12.3625,12.5625,13.15,13.9625,14.3625,14.5,14.4875,14.475,14.375,14.5,14.625,null,null,null,17.625,17.725,17.0,16.375,15.125,14.1,16.5,16.125,14.125,14.125,16.75,18.4375,17.575,16.325,15.9375,15.5,16.0125,15.775,14.6625,14.7375,15.0,15.1875,15.0,15.2375,14.525,15.15,16.4875,14.5,13.9875,14.375,15.2375,14.375,14.25,14.375,14.125,14.5,15.125,14.625,14.875,16.25,16.25,16.5,19.35,19.35,19.35,19.35,20.6,20.6,21.0,21.625,21.625,22.25,22.875,25.375,29.125,31.4375,33.9375,33.9375,33.9375,33.9375,33.9375,33.9375,33.9375,33.9375,33.9375,33.9375,33.9375,33.9375,33.9375,33.9375,33.9375,33.9375,33.9375,33.9375,33.9375,34.4375,34.4375,34.4375,34.4375,34.275000000000006,34.275000000000006,34.275000000000006,34.325,34.325,34.325,34.325,34.325,34.325,34.325,34.325,35.575,35.575,35.575,35.575,35.575,35.575,35.575,35.575,35.575,35.575,35.575,35.575,35.7125,36.1125,36.4125,38.2125,39.3,39.8125,39.8125,40.3,40.875,40.875,40.837500000000006,41.2,43.675,44.95,45.725,45.95,47.1375,47.25,49.7375,52.2,54.15,54.975,57.225,59.9625,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"name":"Oil (mixed)","unit":"kg","flagged":[],"v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,13.475,13.475,13.475,13.475,14.1,14.1,15.0375,15.0375,15.0375,15.0375,15.6625,17.224999999999998,19.725,21.875,25.625,25.625,25.625,25.625,25.625,25.625,25.625,25.625,25.625,25.625,25.625,25.625,25.625,25.625,25.625,25.625,25.625,25.625,25.625,25.625,25.625,25.625,25.4875,24.950000000000003,24.950000000000003,24.950000000000003,24.950000000000003,25.275,25.275,25.275,25.275,25.275,25.275,25.275,25.9,25.9,25.9,25.9,25.9,25.9,25.9,25.9,25.9,25.8125,25.8,25.85,25.825,25.887500000000003,26.15,26.2375,26.9125,27.2625,27.2625,27.4625,27.4625,27.4625,27.4625,26.25,31.25,26.8125,30.0,31.25,31.25,31.25,32.0375,33.3125,34.175,34.6375,36.2,37.5625,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"name":"Oil (sunflower)","unit":"kg","flagged":[],"v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,14.375,14.875,14.375,17.875,17.875,17.875,17.875,19.125,19.125,19.6875,20.3125,20.3125,20.9375,21.25,22.8125,24.375,26.875,29.375,29.375,29.375,29.375,29.375,29.375,29.375,29.375,29.375,29.375,29.375,29.375,29.375,29.375,29.375,29.375,29.375,29.375,29.375,29.375,29.375,29.375,29.375,29.175,29.175,29.175,29.475,29.475,29.475,29.475,29.475,29.475,29.475,29.475,30.725,30.725,29.225,29.225,29.225,29.225,29.225,29.225,29.225,29.225,29.425,29.7125,29.9,30.2,30.8625,31.8,33.2,33.7375,33.7375,34.275000000000006,34.75,34.75,34.875,35.225,37.475,38.4625,39.05,39.3,40.650000000000006,40.7625,43.4,45.9,47.825,48.7625,50.0875,51.9875,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"name":"Onions (red)","unit":"kg","flagged":[],"v":[1.7,1.96,2.11,2.23,2.65,3.0,2.8,2.9,3.04,2.35,1.68,1.62,1.9,2.4,2.8,2.8,2.7,2.9,2.4,2.4,2.62,2.0,2.01,2.15,2.5,3.17,2.8,2.5,2.5,3.4,3.75,2.38,3.88,3.78,3.52,3.5,3.38,4.1,5.56,5.25,3.48,4.25,4.06,3.45,4.19,3.5,3.02,3.06,3.1,3.34,3.04,3.35,3.3,3.0,3.1,3.4,3.2,2.3,2.6,2.5,3.0,null,null,null,2.53,2.53,2.88,3.13,3.5,3.75,4.0,4.25,5.0,6.25,7.75,8.25,8.75,9.75,9.75,6.0,5.5,5.0,5.0,5.35,5.35,5.35,6.25,6.25,6.75,6.75,5.0,5.35,5.85,6.85,6.5,6.75,8.0,8.25,7.96,8.15,8.5,9.24,9.75,7.0,6.5,6.5,6.5,6.86,7.32,7.82,7.82,8.39,8.39,9.2,9.82,7.21,6.36,5.79,5.34,5.49,5.64,6.2,6.11,6.04,6.02,6.07,6.06,5.44,5.41,5.4,5.29,5.42,5.57,5.57,5.21,4.96,4.74,4.45,4.4,4.54,4.25,4.12,4.21,4.49,5.33,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"name":"Onions (white)","unit":"kg","flagged":[],"v":[1.86,1.96,2.18,2.36,2.65,2.59,2.1,2.18,2.17,1.89,1.62,1.75,1.95,2.3,3.0,2.9,2.8,2.3,2.1,2.0,1.95,1.75,1.65,1.85,1.9,3.17,2.3,2.2,2.1,2.9,3.75,1.97,3.41,3.31,3.25,3.81,3.34,3.53,4.69,3.66,2.98,3.62,2.59,2.6,2.84,2.78,2.75,3.19,3.13,3.16,3.17,3.3,2.9,2.8,3.0,2.4,2.5,2.7,2.9,2.4,2.5,2.28,2.28,2.28,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"name":"Pasta","unit":"kg","flagged":["201202"],"v":[4.7,5.05,5.03,5.03,5.03,5.01,5.05,4.06,4.05,4.1,4.06,4.14,4.16,4.4,4.6,4.8,4.8,4.1,5.0,4.1,4.55,4.06,4.35,4.2,4.3,4.67,4.7,4.6,4.7,4.9,4.75,4.09,4.81,4.06,4.2,5.25,4.69,5.05,5.06,4.44,4.25,4.56,4.31,4.62,4.22,4.94,5.17,4.13,3.88,4.19,4.71,3.93,3.8,4.0,3.7,3.9,4.0,3.8,3.7,3.9,3.6,4.34,4.34,4.34,4.34,4.34,4.84,4.84,4.84,4.84,4.84,4.84,5.34,6.34,7.09,7.59,7.59,7.59,7.59,7.59,7.59,7.59,7.59,7.59,7.59,7.59,7.59,7.59,7.59,7.59,7.59,7.59,7.59,7.59,7.59,7.67,7.67,7.72,7.76,7.95,8.14,8.14,8.07,8.07,8.07,8.07,8.07,8.07,8.07,8.07,8.07,8.07,8.07,8.07,8.07,8.07,8.21,8.21,8.3,8.3,8.31,8.29,8.44,8.52,8.64,8.74,8.74,8.79,8.81,8.81,9.0,9.01,9.04,9.35,9.51,9.71,10.1,11.18,11.63,12.53,12.8,13.13,13.38,13.93,14.11,15.04,16.65,20.34,19.89,20.39,20.78,20.94,20.85,20.78,20.96,21.05,20.68,20.93,21.41,22.39,29.49,29.81,28.56,27.77,27.55,27.59,27.94,28.0,28.1,28.16,28.28,28.59,28.42,28.47,28.56,28.5,28.4,28.4,28.6,28.5,28.6,28.7,28.6,28.8,28.7,28.9,null,null,null,null,null,null,null]},{"name":"Potatoes","unit":"kg","flagged":[],"v":[1.81,1.99,1.96,1.97,1.53,1.42,1.4,2.47,2.7,2.4,2.09,2.37,2.85,3.3,3.4,3.2,2.8,2.3,2.0,1.9,2.0,1.93,1.95,2.0,2.71,3.05,3.1,3.3,3.0,2.9,2.5,1.92,3.56,3.5,3.75,4.69,4.75,4.78,4.56,4.81,3.4,2.97,4.25,3.4,3.56,3.56,3.5,3.25,3.8,3.39,3.58,3.65,2.9,2.9,2.3,3.3,3.0,2.6,2.8,3.3,3.6,6.2,6.2,6.35,5.35,5.1,5.1,5.25,5.45,5.7,5.9,6.2,6.7,7.5,7.25,6.25,6.0,6.5,7.1,4.75,4.5,4.5,5.1,4.75,5.25,5.25,4.75,4.25,4.25,4.5,5.0,5.5,6.5,6.5,7.5,10.0,12.0,11.0,7.25,6.5,7.5,8.99,8.25,6.95,5.75,7.48,8.5,8.75,8.53,10.0,10.36,10.69,9.24,8.62,8.86,8.26,8.19,8.64,8.77,8.8,8.73,8.6,8.17,7.22,3.27,3.89,4.33,4.96,5.01,6.86,7.81,9.32,9.52,9.13,8.02,6.54,6.99,6.84,7.08,6.39,5.81,6.66,7.53,8.0,9.15,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"name":"Rice","unit":"kg","flagged":[],"v":[3.98,3.92,3.94,3.84,3.9,3.97,4.09,3.63,3.76,4.2,4.39,4.78,5.32,5.5,5.0,4.7,5.0,4.3,4.5,4.9,5.0,4.31,4.38,4.3,4.43,4.08,3.8,3.8,null,4.1,4.25,4.9,4.25,4.16,3.92,4.0,4.0,4.35,5.25,5.31,4.05,4.16,4.06,4.17,3.88,4.78,4.4,4.03,3.98,4.41,4.17,4.1,3.9,3.9,3.9,4.0,4.1,4.7,4.1,4.0,4.0,5.51,5.51,5.51,5.76,6.26,6.55,6.8,6.8,7.3,6.8,5.8,5.3,5.8,6.05,7.55,7.55,7.05,7.05,7.05,7.3,7.8,7.8,7.8,7.8,7.8,7.8,7.8,8.35,8.35,8.55,9.55,10.3,10.3,10.15,10.09,10.73,10.89,11.13,11.23,11.23,11.23,11.08,11.08,10.79,10.32,9.92,9.92,9.92,9.92,9.92,9.92,9.92,9.92,9.92,9.92,9.96,9.88,9.77,9.68,9.53,9.52,9.49,9.49,9.49,9.51,9.51,9.51,9.49,9.09,9.09,9.09,8.71,9.07,9.21,9.42,9.76,11.11,11.52,14.59,15.32,15.49,16.57,15.67,15.74,16.75,17.41,18.12,20.9,23.04,26.48,29.33,28.97,28.11,26.1,25.32,24.64,27.06,29.6,30.39,33.6,33.23,30.38,29.3,29.2,28.65,27.85,27.82,28.09,28.26,28.1,28.99,29.24,29.45,29.69,29.7,29.4,29.3,29.1,29.1,29.0,29.0,28.7,28.4,28.6,28.9,null,29.6,29.7,29.7,29.8,29.6,29.7]},{"name":"Sugar","unit":"kg","flagged":["202603"],"v":[4.28,4.38,4.63,4.82,6.19,6.14,5.72,4.99,5.04,5.06,4.98,5.02,5.45,6.1,6.2,6.3,6.1,4.9,6.0,6.0,6.0,5.4,6.18,5.67,5.78,5.95,4.6,5.2,5.0,5.3,5.0,6.03,5.28,5.58,5.22,5.34,5.84,5.57,5.13,4.97,5.92,5.22,4.78,5.95,6.41,6.04,5.75,5.24,5.45,5.66,5.7,5.68,5.5,5.5,5.5,5.2,5.7,5.2,5.3,5.4,5.0,5.92,5.92,5.92,5.92,6.43,6.42,6.67,6.67,6.67,7.65,8.65,10.15,13.15,14.5,14.5,14.5,12.5,12.5,14.5,14.5,14.5,14.5,14.5,14.0,14.0,14.0,14.0,14.0,14.0,14.0,14.0,14.0,14.0,14.0,14.0,14.0,14.0,14.11,14.11,14.11,14.01,14.01,14.0,14.01,14.01,14.01,14.01,14.1,14.0,14.01,14.01,14.01,14.01,14.01,14.01,14.01,14.01,13.98,13.97,13.93,13.93,13.94,13.94,13.97,13.92,13.92,13.92,13.92,13.92,13.83,13.83,13.83,11.39,11.51,11.86,12.09,12.62,12.68,13.17,13.77,13.95,14.54,14.76,15.72,17.35,18.55,19.97,21.46,22.09,22.7,23.42,24.04,25.61,26.82,28.74,30.91,39.82,42.01,41.39,43.73,46.1,45.64,44.64,43.0,42.87,42.2,41.91,42.73,41.56,41.63,41.47,41.48,41.56,42.45,42.2,42.3,42.3,42.6,42.7,42.4,41.6,39.7,40.1,39.3,61.0,null,null,null,null,null,null,null]},{"name":"Tomatoes","unit":"kg","flagged":[],"v":[2.2,3.56,7.41,4.42,1.92,2.03,1.75,3.52,4.98,3.77,2.55,2.07,2.19,3.0,3.0,3.4,2.8,2.2,2.4,2.5,3.65,3.8,2.45,1.79,3.75,6.25,5.0,2.0,2.0,2.0,1.75,2.53,3.38,2.88,2.75,2.69,2.97,3.75,4.38,3.75,3.0,2.25,2.19,2.92,4.34,3.93,2.9,2.72,2.88,2.63,3.7,3.48,2.6,2.5,2.5,3.7,4.9,3.4,3.0,2.9,5.3,8.75,5.35,4.35,3.85,4.1,4.25,4.55,3.9,4.65,5.5,4.5,3.5,3.25,2.75,4.25,4.75,7.25,9.0,6.75,4.5,4.5,5.5,6.5,7.0,6.0,4.75,4.0,3.5,4.5,6.5,4.5,4.0,5.0,5.5,10.25,13.0,6.0,4.5,5.75,5.85,5.03,5.77,7.25,5.0,3.5,4.75,8.5,7.1,7.1,7.1,7.22,7.22,7.22,7.93,7.16,6.86,6.84,6.74,6.22,6.88,11.49,9.26,4.21,3.49,3.62,4.19,5.34,4.72,4.47,4.99,9.29,8.3,5.4,4.11,4.54,7.14,6.35,14.82,11.95,8.41,4.59,6.35,6.6,7.06,7.15,7.53,6.61,6.95,8.25,8.28,8.24,6.38,6.44,11.83,18.19,14.8,12.36,10.32,8.89,9.29,8.59,9.22,8.53,8.17,13.98,19.86,26.3,24.62,15.34,9.16,8.4,6.29,5.93,8.43,11.8,12.4,9.2,8.9,13.1,21.1,12.3,9.8,12.6,14.6,26.9,null,33.7,24.4,23.2,17.1,24.9,21.7]},{"name":"Wheat flour","unit":"kg","flagged":["201310","202310"],"v":[3.44,4.07,4.09,4.02,3.95,4.02,4.16,3.64,3.7,3.76,3.75,3.81,4.4,4.6,4.4,4.4,4.3,4.7,4.5,4.5,4.49,4.18,4.65,4.43,4.28,4.45,4.5,4.8,4.4,4.8,4.62,4.5,4.88,4.92,4.72,4.5,4.62,4.95,6.5,5.44,4.08,4.5,4.48,4.65,4.34,4.34,4.23,4.38,4.25,4.23,4.25,4.3,4.1,4.2,4.0,4.1,4.0,4.0,4.0,4.4,4.0,3.93,3.93,3.93,3.93,3.93,3.93,3.93,3.93,3.93,3.93,3.93,4.43,4.93,5.93,6.93,6.93,6.93,6.93,6.93,6.93,6.93,6.93,6.93,6.93,6.93,6.93,6.93,6.93,6.93,6.93,6.93,6.93,6.93,6.93,7.33,7.16,7.32,7.36,7.4,7.51,7.58,7.66,7.78,7.82,7.67,7.67,7.67,7.67,6.67,6.67,6.67,6.67,6.67,6.67,6.67,6.61,6.54,6.66,6.6,6.59,6.62,6.71,6.71,7.6,7.66,7.66,7.66,7.64,7.66,7.75,7.82,7.95,8.53,8.63,8.77,8.81,10.52,11.07,11.43,11.69,11.82,12.2,12.49,13.21,14.77,16.84,18.3,18.54,18.83,19.21,19.43,19.3,19.46,19.71,19.44,25.88,19.61,19.92,21.24,26.23,26.65,23.71,22.74,22.09,21.69,21.89,21.69,21.9,21.67,21.96,22.17,22.13,22.24,22.23,22.3,22.3,22.4,22.4,22.6,22.6,22.8,22.5,22.4,22.5,22.8,null,23.3,23.6,23.6,23.7,23.9,24.2]}],"passThrough":[{"item":"Sugar","price_chg":251.0,"fx_chg":222.5,"pass_through":1.13,"p_start":11.86,"p_end":41.63},{"item":"Eggs","price_chg":217.6,"fx_chg":222.5,"pass_through":0.98,"p_start":1.82,"p_end":5.78},{"item":"Fish (tilapia)","price_chg":204.5,"fx_chg":222.5,"pass_through":0.92,"p_start":29.53,"p_end":89.92},{"item":"Rice","price_chg":198.3,"fx_chg":222.5,"pass_through":0.89,"p_start":9.42,"p_end":28.1},{"item":"Pasta","price_chg":191.2,"fx_chg":222.5,"pass_through":0.86,"p_start":9.71,"p_end":28.28},{"item":"Lentils","price_chg":180.3,"fx_chg":222.5,"pass_through":0.81,"p_start":22.11,"p_end":61.97},{"item":"Chicken","price_chg":175.1,"fx_chg":222.5,"pass_through":0.79,"p_start":30.91,"p_end":85.04},{"item":"Cheese (local, processed, Nesto)","price_chg":167.5,"fx_chg":222.5,"pass_through":0.75,"p_start":1.79,"p_end":4.8},{"item":"Wheat flour","price_chg":150.4,"fx_chg":222.5,"pass_through":0.68,"p_start":8.77,"p_end":21.96},{"item":"Milk (fresh)","price_chg":151.8,"fx_chg":222.5,"pass_through":0.68,"p_start":12.57,"p_end":31.65},{"item":"Oil (cotton)","price_chg":144.2,"fx_chg":222.5,"pass_through":0.65,"p_start":30.0,"p_end":73.26},{"item":"Cucumbers (medium sized)","price_chg":133.9,"fx_chg":222.5,"pass_through":0.6,"p_start":8.58,"p_end":20.07},{"item":"Beans (fava, dry)","price_chg":105.2,"fx_chg":222.5,"pass_through":0.47,"p_start":23.58,"p_end":48.39},{"item":"Tomatoes","price_chg":101.8,"fx_chg":222.5,"pass_through":0.46,"p_start":4.54,"p_end":9.16}],"seasonality":{"Tomatoes":{"1":-21.0,"2":-21.7,"3":-15.6,"4":7.6,"5":17.6,"6":-12.2,"7":-15.2,"8":-6.8,"9":14.6,"10":29.0,"11":11.0,"12":-12.1},"Onions (red)":{"1":8.5,"2":8.0,"3":5.8,"4":11.2,"5":-5.0,"6":-12.6,"7":-12.6,"8":-13.7,"9":-2.2,"10":-2.3,"11":3.6,"12":4.6},"Potatoes":{"1":-7.0,"2":-14.5,"3":-9.3,"4":-2.9,"5":-14.3,"6":-16.8,"7":-6.0,"8":5.2,"9":11.4,"10":18.6,"11":21.1,"12":7.1},"Cucumbers (medium sized)":{"1":5.4,"2":-2.1,"3":6.2,"4":2.6,"5":-9.8,"6":-5.4,"7":-3.5,"8":5.7,"9":10.3,"10":1.0,"11":-14.7,"12":2.6}},"kpi":{"index_last":554.6,"index_last_month":"2026-10","index_no_filter_last":587.3,"multiple_since_2015":5.55,"fao_last":617.8,"fao_last_month":"2026-06","peak_yoy":81.4,"peak_yoy_month":"2023-02","official_peak":73.6,"official_peak_month":"2023-09","fx_2015":7.69,"fx_last":50.25,"fx_multiple":6.53,"usd_last":85.1,"usd_peak":141.4,"usd_peak_month":"2024-02"},"flags":[]};
+const MONTHS = DATA.months;
+const NY = (s) => s ? Number(String(s).slice(0,4)) : null;
+const NM = (s) => s ? Number(String(s).slice(4,6)) : null;
+const fmt = (v, d=1) => v==null ? "–" : Number(v).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const monthName = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+const state = { from: 0, to: MONTHS.length-1, currency:"egp", item: DATA.items.find(i=>i.name==="Rice")||DATA.items[0], season:"Tomatoes" };
+
+/* ---------- tiny SVG chart helpers ---------- */
+function el(tag, attrs){ const e=document.createElementNS("http://www.w3.org/2000/svg",tag);
+  for(const k in attrs) e.setAttribute(k, attrs[k]); return e; }
+function frame(host, h){
+  host.querySelectorAll("svg").forEach(s=>s.remove());
+  const w = host.clientWidth || 900;
+  const svg = el("svg",{viewBox:`0 0 ${w} ${h}`, width:"100%", height:h, role:"img"});
+  host.appendChild(svg);
+  return {svg,w,h,pad:{l:52,r:14,t:14,b:26}};
+}
+function scales(w,h,pad,xmin,xmax,ymin,ymax){
+  const sx = v => pad.l + (v-xmin)/(xmax-xmin||1)*(w-pad.l-pad.r);
+  const sy = v => h-pad.b - (v-ymin)/(ymax-ymin||1)*(h-pad.t-pad.b);
+  return {sx,sy};
+}
+function axes(svg,w,h,pad,xmin,xmax,ymin,ymax,sx,sy,xTicks,yTicks,yfmt){
+  for(const t of yTicks){
+    const y=sy(t);
+    svg.appendChild(el("line",{x1:pad.l,x2:w-pad.r,y1:y,y2:y,stroke:"#E6EAEE","stroke-width":1}));
+    const tx=el("text",{x:pad.l-8,y:y+4,"text-anchor":"end","font-size":11,fill:"#6B7683"});
+    tx.textContent = yfmt?yfmt(t):t; svg.appendChild(tx);
+  }
+  for(const t of xTicks){
+    const x=sx(t);
+    const tx=el("text",{x,y:h-pad.b+16,"text-anchor":"middle","font-size":11,fill:"#6B7683"});
+    tx.textContent = String(t).slice(0,4); svg.appendChild(tx);
+  }
+}
+function niceTicks(min,max,count=5){
+  const span=max-min||1, step=Math.pow(10,Math.floor(Math.log10(span/count)));
+  const steps=[1,2,2.5,5,10].map(s=>s*step);
+  const use=steps.find(s=>span/s<=count)||steps[steps.length-1];
+  const out=[]; for(let v=Math.ceil(min/use)*use; v<=max+1e-9; v+=use) out.push(+v.toFixed(6));
+  return out;
+}
+function linePath(pts){ return pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" "); }
+
+function tooltip(hostEl, tipEl, x, y, html){
+  tipEl.innerHTML = html;
+  tipEl.style.left = x+"px"; tipEl.style.top = y+"px"; tipEl.style.opacity = 1;
+}
+
+/* ---------- chart 1: index vs CPI ---------- */
+function chartIndex(){
+  const host=document.getElementById("c1"), tip=document.getElementById("t1");
+  const {svg,w,h,pad}=frame(host,380);
+  const idx = DATA.index, usd = DATA.usd, cpi = DATA.cpi;
+  const main = state.currency==="usd" ? usd : idx;
+  const from=state.from, to=state.to;
+  const xs=[], ys=[];
+  for(let i=from;i<=to;i++){ if(main[i]!=null){xs.push(NY(MONTHS[i])+(NM(MONTHS[i])-1)/12); ys.push(main[i]);} }
+  for(let i=from;i<=to;i++){ if(cpi[i]!=null){xs.push(NY(MONTHS[i])+(NM(MONTHS[i])-1)/12); ys.push(cpi[i]);} }
+  const xmin=Math.min(...xs), xmax=Math.max(...xs), ymin=0, ymax=Math.max(...ys)*1.08;
+  const {sx,sy}=scales(w,h,pad,xmin,xmax,ymin,ymax);
+  axes(svg,w,h,pad,xmin,xmax,ymin,ymax,sx,sy,niceTicks(xmin,xmax,7),niceTicks(ymin,ymax,5));
+
+  const devals=[[2016,11],[2022,3],[2022,10],[2023,1],[2024,3]];
+  for(const [y,m] of devals){
+    const t=y+(m-1)/12; if(t<xmin||t>xmax) continue;
+    svg.appendChild(el("line",{x1:sx(t),x2:sx(t),y1:pad.t,y2:h-pad.b,stroke:"#B9C2C9","stroke-width":1,"stroke-dasharray":"2 3"}));
+  }
+  const pathOf=(arr,color,width,dash)=>{
+    const pts=[]; for(let i=from;i<=to;i++){ const v=arr[i]; if(v==null) continue;
+      pts.push([sx(NY(MONTHS[i])+(NM(MONTHS[i])-1)/12), sy(v)]); }
+    svg.appendChild(el("path",{d:linePath(pts),fill:"none",stroke:color,"stroke-width":width,
+      "stroke-linejoin":"round","stroke-linecap":"round","stroke-dasharray":dash||"none"}));
+  };
+  pathOf(cpi,"#12181F",1.6,"4 3");
+  pathOf(main,"#C2410C",2.4);
+
+  // hover
+  const overlay=el("rect",{x:pad.l,y:pad.t,width:w-pad.l-pad.r,height:h-pad.t-pad.b,fill:"transparent"});
+  svg.appendChild(overlay);
+  const dot=el("circle",{r:4,fill:"#C2410C",opacity:0}); svg.appendChild(dot);
+  overlay.addEventListener("mousemove",ev=>{
+    const r=svg.getBoundingClientRect();
+    const px=(ev.clientX-r.left)*(w/r.width);
+    const t=xmin+(px-pad.l)/(w-pad.l-pad.r)*(xmax-xmin);
+    let best=-1,bd=1e9;
+    for(let i=from;i<=to;i++){ const mi=NY(MONTHS[i])+(NM(MONTHS[i])-1)/12;
+      if(main[i]==null) continue; const d=Math.abs(mi-t); if(d<bd){bd=d;best=i;} }
+    if(best<0) return;
+    const mi=NY(MONTHS[best])+(NM(MONTHS[best])-1)/12;
+    dot.setAttribute("cx",sx(mi)); dot.setAttribute("cy",sy(main[best])); dot.setAttribute("opacity",1);
+    const label=MONTHS[best].slice(0,4)+"-"+MONTHS[best].slice(4,6);
+    tooltip(host,tip,sx(mi),sy(main[best]),
+      `<b>${label}</b><br>Basket: ${fmt(main[best])}<br>Official: ${cpi[best]!=null?fmt(cpi[best]):"–"}`);
+  });
+  overlay.addEventListener("mouseleave",()=>{tip.style.opacity=0;dot.setAttribute("opacity",0);});
+}
+
+/* ---------- chart 2: year on year ---------- */
+function chartYoy(){
+  const host=document.getElementById("c2"), tip=document.getElementById("t2");
+  const {svg,w,h,pad}=frame(host,300);
+  const from=state.from,to=state.to;
+  const vals=[]; for(let i=from;i<=to;i++){ if(DATA.yoy[i]!=null) vals.push(DATA.yoy[i]); if(DATA.officialYoy[i]!=null) vals.push(DATA.officialYoy[i]); }
+  const ymin=Math.min(-10,...vals), ymax=Math.max(...vals)*1.12;
+  const xmin=NY(MONTHS[from])+(NM(MONTHS[from])-1)/12, xmax=NY(MONTHS[to])+(NM(MONTHS[to])-1)/12;
+  const {sx,sy}=scales(w,h,pad,xmin,xmax,ymin,ymax);
+  axes(svg,w,h,pad,xmin,xmax,ymin,ymax,sx,sy,niceTicks(xmin,xmax,7),niceTicks(ymin,ymax,5),v=>v+"%");
+  svg.appendChild(el("line",{x1:pad.l,x2:w-pad.r,y1:sy(0),y2:sy(0),stroke:"#9AA6AF","stroke-width":1}));
+  const pathOf=(arr,color,width,dash)=>{
+    const pts=[]; for(let i=from;i<=to;i++){ const v=arr[i]; if(v==null) continue;
+      pts.push([sx(NY(MONTHS[i])+(NM(MONTHS[i])-1)/12), sy(v)]); }
+    svg.appendChild(el("path",{d:linePath(pts),fill:"none",stroke:color,"stroke-width":width,
+      "stroke-linejoin":"round","stroke-dasharray":dash||"none"}));
+  };
+  pathOf(DATA.officialYoy,"#12181F",1.4,"4 3");
+  pathOf(DATA.yoy,"#C2410C",2.2);
+  const overlay=el("rect",{x:pad.l,y:pad.t,width:w-pad.l-pad.r,height:h-pad.t-pad.b,fill:"transparent"});
+  svg.appendChild(overlay);
+  overlay.addEventListener("mousemove",ev=>{
+    const r=svg.getBoundingClientRect(); const px=(ev.clientX-r.left)*(w/r.width);
+    const t=xmin+(px-pad.l)/(w-pad.l-pad.r)*(xmax-xmin);
+    let best=-1,bd=1e9;
+    for(let i=from;i<=to;i++){ if(DATA.yoy[i]==null) continue;
+      const mi=NY(MONTHS[i])+(NM(MONTHS[i])-1)/12; const d=Math.abs(mi-t); if(d<bd){bd=d;best=i;} }
+    if(best<0) return;
+    const mi=NY(MONTHS[best])+(NM(MONTHS[best])-1)/12;
+    tooltip(host,tip,sx(mi),sy(DATA.yoy[best]),
+      `<b>${MONTHS[best].slice(0,4)}-${MONTHS[best].slice(4,6)}</b><br>Basket: ${fmt(DATA.yoy[best])}%<br>Official: ${DATA.officialYoy[best]!=null?fmt(DATA.officialYoy[best])+"%":"–"}`);
+  });
+  overlay.addEventListener("mouseleave",()=>{tip.style.opacity=0;});
+}
+
+/* ---------- chart 3: single item price ---------- */
+function chartItem(){
+  const host=document.getElementById("c3"), tip=document.getElementById("t3");
+  const {svg,w,h,pad}=frame(host,300);
+  const it=state.item; const from=state.from,to=state.to;
+  const vals=[]; for(let i=from;i<=to;i++){ if(it.v[i]!=null) vals.push(it.v[i]); }
+  if(!vals.length){ svg.appendChild(el("text",{x:pad.l,y:h/2,"font-size":13,fill:"#6B7683"})).textContent="No observations in this range"; return; }
+  const ymin=Math.min(...vals)*0.9, ymax=Math.max(...vals)*1.08;
+  const xmin=NY(MONTHS[from])+(NM(MONTHS[from])-1)/12, xmax=NY(MONTHS[to])+(NM(MONTHS[to])-1)/12;
+  const {sx,sy}=scales(w,h,pad,xmin,xmax,ymin,ymax);
+  axes(svg,w,h,pad,xmin,xmax,ymin,ymax,sx,sy,niceTicks(xmin,xmax,7),niceTicks(ymin,ymax,5));
+  const pts=[];
+  for(let i=from;i<=to;i++){ const v=it.v[i]; if(v==null) continue;
+    pts.push([sx(NY(MONTHS[i])+(NM(MONTHS[i])-1)/12), sy(v)]); }
+  svg.appendChild(el("path",{d:linePath(pts),fill:"none",stroke:"#C2410C","stroke-width":2.2,"stroke-linejoin":"round"}));
+  const overlay=el("rect",{x:pad.l,y:pad.t,width:w-pad.l-pad.r,height:h-pad.t-pad.b,fill:"transparent"});
+  svg.appendChild(overlay);
+  const dot=el("circle",{r:4,fill:"#C2410C",opacity:0}); svg.appendChild(dot);
+  overlay.addEventListener("mousemove",ev=>{
+    const r=svg.getBoundingClientRect(); const px=(ev.clientX-r.left)*(w/r.width);
+    const t=xmin+(px-pad.l)/(w-pad.l-pad.r)*(xmax-xmin);
+    let best=-1,bd=1e9;
+    for(let i=from;i<=to;i++){ if(it.v[i]==null) continue;
+      const mi=NY(MONTHS[i])+(NM(MONTHS[i])-1)/12; const d=Math.abs(mi-t); if(d<bd){bd=d;best=i;} }
+    if(best<0) return;
+    const mi=NY(MONTHS[best])+(NM(MONTHS[best])-1)/12;
+    dot.setAttribute("cx",sx(mi)); dot.setAttribute("cy",sy(it.v[best])); dot.setAttribute("opacity",1);
+    tooltip(host,tip,sx(mi),sy(it.v[best]),
+      `<b>${it.name}</b><br>${MONTHS[best].slice(0,4)}-${MONTHS[best].slice(4,6)}: ${fmt(it.v[best],2)} EGP / ${it.unit}`);
+  });
+  overlay.addEventListener("mouseleave",()=>{tip.style.opacity=0;dot.setAttribute("opacity",0);});
+}
+
+/* ---------- chart 4: movers ---------- */
+function chartMovers(){
+  const host=document.getElementById("c4"), tip=document.getElementById("t4");
+  const rows = DATA.movers;
+  const {svg,w,h,pad}=frame(host, 26*rows.length+40);
+  pad.l = 200; pad.r = 70;
+  const max=Math.max(...rows.map(r=>r.mult));
+  const barH=18, gap=8;
+  rows.forEach((r,i)=>{
+    const y=pad.t+i*(barH+gap);
+    const bw=(w-pad.l-pad.r)*(r.mult-1)/(max-1);
+    const g=el("g",{});
+    g.appendChild(el("rect",{x:pad.l,y,width:Math.max(bw,1),height:barH,fill:"#C2410C",rx:2}));
+    const t=el("text",{x:pad.l-8,y:y+barH-4,"text-anchor":"end","font-size":12,fill:"#12181F"});
+    t.textContent=r.name; g.appendChild(t);
+    const v=el("text",{x:pad.l+Math.max(bw,1)+8,y:y+barH-4,"font-size":12,fill:"#12181F","font-weight":600});
+    v.textContent=r.mult.toFixed(1)+"x"; g.appendChild(v);
+    g.addEventListener("mousemove",ev=>tooltip(host,tip,ev.offsetX,ev.offsetY,
+      `<b>${r.name}</b><br>${r.mult.toFixed(2)}x since 2015<br>${fmt(r.p2015,2)} → ${fmt(r.plast,2)} EGP<br>last: ${r.last}`));
+    g.addEventListener("mouseleave",()=>tip.style.opacity=0);
+    svg.appendChild(g);
+  });
+}
+
+/* ---------- chart 5: pass-through ---------- */
+function chartPass(){
+  const host=document.getElementById("c5"), tip=document.getElementById("t5");
+  const rows=DATA.passThrough.slice().sort((a,b)=>a.pass_through-b.pass_through);
+  const {svg,w,h,pad}=frame(host, 26*rows.length+40);
+  pad.l = 200; pad.r = 70;
+  const barH=17,gap=7, max=1.2;
+  const sx=v=>pad.l+(v/max)*(w-pad.l-pad.r);
+  rows.forEach((r,i)=>{
+    const y=pad.t+i*(barH+gap);
+    const g=el("g",{});
+    const color=r.pass_through>=0.8?"#C2410C":(r.pass_through>=0.6?"#C98A16":"#6B7683");
+    g.appendChild(el("rect",{x:pad.l,y,width:Math.max(sx(r.pass_through)-pad.l,1),height:barH,fill:color,rx:2}));
+    const t=el("text",{x:pad.l-8,y:y+barH-4,"text-anchor":"end","font-size":12,fill:"#12181F"});
+    t.textContent=r.item; g.appendChild(t);
+    const v=el("text",{x:sx(r.pass_through)+8,y:y+barH-4,"font-size":12,fill:"#12181F","font-weight":600});
+    v.textContent=r.pass_through.toFixed(2); g.appendChild(v);
+    g.addEventListener("mousemove",ev=>tooltip(host,tip,ev.offsetX,ev.offsetY,
+      `<b>${r.item}</b><br>pass-through ${r.pass_through.toFixed(2)}<br>price ${r.price_chg}% vs FX ${r.fx_chg}%`));
+    g.addEventListener("mouseleave",()=>tip.style.opacity=0);
+    svg.appendChild(g);
+  });
+  svg.appendChild(el("line",{x1:sx(1),x2:sx(1),y1:pad.t,y2:h-pad.b,stroke:"#12181F","stroke-width":1,"stroke-dasharray":"4 3"}));
+  const lbl=el("text",{x:sx(1)+4,y:pad.t-2,"font-size":10,fill:"#12181F"}); lbl.textContent="full pass-through"; svg.appendChild(lbl);
+}
+
+/* ---------- chart 6: seasonality ---------- */
+function chartSeason(){
+  const host=document.getElementById("c6"), tip=document.getElementById("t6");
+  const s=DATA.seasonality[state.season];
+  if(!s) return;
+  const {svg,w,h,pad}=frame(host,260);
+  const vals=Object.values(s).map(Number);
+  const ymin=Math.min(-5,...vals)-2, ymax=Math.max(5,...vals)+2;
+  const {sx,sy}=scales(w,h,pad,1,12,ymin,ymax);
+  axes(svg,w,h,pad,1,12,ymin,ymax,sx,sy,[],niceTicks(ymin,ymax,5),v=>v+"%");
+  for(let m=1;m<=12;m++){
+    const tx=el("text",{x:sx(m),y:h-pad.b+16,"text-anchor":"middle","font-size":11,fill:"#6B7683"});
+    tx.textContent=monthName[m-1]; svg.appendChild(tx);
+  }
+  svg.appendChild(el("line",{x1:pad.l,x2:w-pad.r,y1:sy(0),y2:sy(0),stroke:"#9AA6AF","stroke-width":1}));
+  const pts=[]; for(let m=1;m<=12;m++){ pts.push([sx(m),sy(Number(s[m]))]); }
+  svg.appendChild(el("path",{d:linePath(pts),fill:"none",stroke:"#0F766E","stroke-width":2.2,"stroke-linejoin":"round"}));
+  for(let m=1;m<=12;m++){
+    const c=el("circle",{cx:sx(m),cy:sy(Number(s[m])),r:3.5,fill:"#0F766E"});
+    c.addEventListener("mousemove",ev=>tooltip(host,tip,ev.offsetX,ev.offsetY,
+      `<b>${state.season}</b><br>${monthName[m-1]}: ${Number(s[m]).toFixed(1)}% vs its 12-month average`));
+    c.addEventListener("mouseleave",()=>tip.style.opacity=0);
+    svg.appendChild(c);
+  }
+}
+
+/* ---------- controls ---------- */
+function buildControls(){
+  const f=document.getElementById("from"), t=document.getElementById("to"), sel=document.getElementById("items");
+  const years=[...new Set(MONTHS.map(m=>m.slice(0,4)))];
+  f.innerHTML = years.map(y=>`<option value="${y}">${y}</option>`).join("");
+  t.innerHTML = years.map(y=>`<option value="${y}">${y}</option>`).join("");
+  f.value = years[0]; t.value = years[years.length-1];
+  f.onchange = ()=>{ state.from = MONTHS.findIndex(m=>m.slice(0,4)===f.value); render(); };
+  t.onchange = ()=>{ const idx = MONTHS.map((m,i)=>m.slice(0,4)===t.value?i:-1).filter(i=>i>=0).pop();
+                     state.to = idx; render(); };
+  sel.innerHTML = DATA.items.map(i=>`<option>${i.name}</option>`).join("");
+  sel.value = state.item.name;
+  sel.onchange = ()=>{ state.item = DATA.items.find(i=>i.name===sel.value); render(); };
+  document.getElementById("btnEgp").onclick=()=>setCurrency("egp");
+  document.getElementById("btnUsd").onclick=()=>setCurrency("usd");
+  document.getElementById("reset").onclick=()=>{ f.value=years[0]; t.value=years[years.length-1];
+    state.from=0; state.to=MONTHS.length-1; state.currency="egp"; state.item=DATA.items.find(i=>i.name==="Rice")||DATA.items[0];
+    sel.value=state.item.name; setCurrency("egp"); };
+  const chips=document.getElementById("seasonChips");
+  chips.innerHTML = Object.keys(DATA.seasonality).map(k=>`<button class="chip" data-k="${k}" aria-pressed="${k===state.season}">${k}</button>`).join("");
+  chips.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{ state.season=b.dataset.k;
+    chips.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed", x.dataset.k===state.season));
+    chartSeason(); });
+}
+function setCurrency(c){
+  state.currency=c;
+  document.getElementById("btnEgp").setAttribute("aria-pressed", c==="egp");
+  document.getElementById("btnUsd").setAttribute("aria-pressed", c==="usd");
+  chartIndex();
+}
+
+/* ---------- KPI strip from the data ---------- */
+function fillKpis(){
+  const k=DATA.kpi;
+  document.getElementById("kpiMult").textContent = k.multiple_since_2015.toFixed(1)+"x";
+  document.getElementById("kpiCpi").textContent = (k.fao_last/100).toFixed(1)+"x";
+  document.getElementById("kpiPeak").textContent = Math.round(k.peak_yoy)+"%";
+  document.getElementById("kpiFx").textContent = k.fx_multiple.toFixed(1)+"x";
+  document.getElementById("kpiUsd").textContent = Math.round(k.usd_last);
+}
+
+function render(){ chartIndex(); chartYoy(); chartItem(); }
+let activeTab = 0;
+function showTab(i){
+  activeTab = i;
+  document.querySelectorAll("section.panel").forEach(p=>p.classList.toggle("active", Number(p.dataset.panel)===i));
+  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected", Number(b.dataset.tab)===i));
+  drawAll();
+}
+function drawAll(){ render(); chartMovers(); chartPass(); chartSeason(); }
+function boot(){
+  fillKpis(); buildControls();
+  DATA.movers = DATA.items.map(i=>{
+    const vals = i.v.map((v,idx)=>({v,idx})).filter(o=>o.v!=null && !i.flagged.includes(MONTHS[o.idx]));
+    const base = vals.filter(o=>MONTHS[o.idx].startsWith("2015"));
+    if(!base.length) return null;
+    const p2015 = base.reduce((a,o)=>a+o.v,0)/base.length;
+    const last = vals[vals.length-1];
+    return {name:i.name, p2015, plast:last.v, last:MONTHS[last.idx], mult:last.v/p2015};
+  }).filter(Boolean).sort((a,b)=>b.mult-a.mult).slice(0,12);
+  document.querySelectorAll("#tabs button").forEach(b=>{
+    b.onclick = ()=> showTab(Number(b.dataset.tab));
+  });
+  showTab(0);
+  window.addEventListener("resize", drawAll);
+}
+boot();
+</script>
+</body>
+</html>
